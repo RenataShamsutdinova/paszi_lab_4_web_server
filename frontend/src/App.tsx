@@ -57,14 +57,15 @@ const API_URL = import.meta.env.DEV
   ? "http://127.0.0.1:8000"
   : ""; //при запуске Docker запросы будут уходить туда откуда пришли, то есть сначала в Nginx
 
+
 // универсальная функция для запросов к backend
 // добавляет токен авторизации и обрабатывает ошибки
-
 async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
   token: string | null = null
-): Promise<T> {
+): Promise<T> { //указываем возвращаемую структуру
+  //обьявляем заголовки
   const headers = new Headers(options.headers);
 
   if (options.body && !headers.has("Content-Type")) {
@@ -76,7 +77,7 @@ async function apiRequest<T>(
   }
 
   const response = await fetch(`${API_URL}${path}`, {
-    ...options,
+    ...options, //оператор - копирует настройки запроса
     headers,
   });
 
@@ -85,7 +86,7 @@ async function apiRequest<T>(
 
     try {
       const errorData: ApiError = await response.json();
-
+      //получаем текст ошибки, при возникновении ошибки 
       if (typeof errorData.detail === "string") {
         message = errorData.detail;
       } else if (Array.isArray(errorData.detail)) {
@@ -97,9 +98,9 @@ async function apiRequest<T>(
       message = `Ошибка сервера: ${response.status}`;
     }
 
-    throw new Error(message);
+    throw new Error(message); //текст ошибки ловит catch
   }
-
+//204 - No content
   if (response.status === 204) {
     return undefined as T;
   }
@@ -113,7 +114,7 @@ function App() {
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
-  const [authStatus, setAuthStatus] = useState("");
+  const [authStatus, setAuthStatus] = useState("");//выбранный режим: вход или авторизация
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [accessToken, setAccessToken] = useState<string | null>(
@@ -171,8 +172,8 @@ function App() {
   const [isSavingPermission, setIsSavingPermission] = useState(false);
 
   const [grantedPermissions, setGrantedPermissions] = useState<GrantedPermission[]>([]);
+  
   // восстановление авторизации после перезагрузки страницы
-
   useEffect(() => {
     if (!accessToken) {
       setCurrentUser(null);
@@ -182,7 +183,7 @@ function App() {
     let isActive = true;
 
     async function restoreSession() {
-      try {
+      try { //получаем токен из хранилища браузера
         const user = await apiRequest<CurrentUser>(
           "/api/me",
           {},
@@ -202,7 +203,7 @@ function App() {
     }
 
     restoreSession();
-
+    //очистка
     return () => {
       isActive = false;
     };
@@ -252,10 +253,10 @@ function App() {
   // регистрация или вход в систему
 
   async function handleAuthSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    event.preventDefault(); //отменяем стандартное поведение браузера(перезагрузка страницы)
 
-    setAuthStatus("");
-    setIsSubmitting(true);
+    setAuthStatus(""); //очищаем старое сообщение
+    setIsSubmitting(true); //сообщаем интерфесу, что запрос выполняется
 
     try {
       if (authMode === "register") {
@@ -299,8 +300,13 @@ function App() {
         setAuthStatus("");
       }
     } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Ошибка авторизации";
+
       setAuthStatus(
-        error instanceof Error ? error.message : "Ошибка авторизации"
+        message
+          .replace(/Value error,\s*/g, "")
+          .replace(/,\s*Value error,\s*/g, "\n")
       );
     } finally {
       setIsSubmitting(false);
@@ -740,8 +746,8 @@ function App() {
             <input
               id="login"
               type="text"
-              value={login}
-              onChange={(event) => setLogin(event.target.value)}
+              value={login} //указ. в какую переменную сохраняем состояние
+              onChange={(event) => setLogin(event.target.value)} //какая ф-я вызывается при изм-ии состояния
               placeholder="Введите логин"
               autoComplete="username"
               required

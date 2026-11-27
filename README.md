@@ -162,6 +162,8 @@ curl -X POST http://localhost:8080/api/login \
 | DELETE | `/api/resources/{resource_id}` | Удаление документа |
 | POST | `/api/resources/{resource_id}/permissions` | Выдача прав доступа |
 | GET | `/api/resources/{resource_id}/my-permissions` | Получение информации о правах пользователя |
+| GET | `/api/resources/{resource_id}/permissions` | 
+Возвращает список пользователей, которым владелец предоставил доступ к документу, с указанием их разрешений на чтение, изменение и удаление. |
 
 Для защищённых запросов используется заголовок:
 
